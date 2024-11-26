@@ -1,15 +1,12 @@
 <?php
 
-namespace App\Http\Livewire;
+namespace App\Livewire;
 
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use App\Models\Subscriber;
-use App\Models\Address;
-use App\Models\Payment;
-use Exception;
 
-class SubscriberForm extends Component
+class Subscriberform extends Component
 {
     use WithFileUploads;
 
@@ -35,14 +32,19 @@ class SubscriberForm extends Component
     public $isPremium = false;
 
     protected $rules = [
+        // Personal Details
         'personalDetails.name'         => 'required|string|max:255',
         'personalDetails.email'        => 'required|email|unique:subscribers,email',
         'personalDetails.phone'        => 'required|numeric|digits:10',
-        'addressDetails.address_line1' => 'required_if:isPremium,true|string|max:255',
-        'addressDetails.city'          => 'required_if:isPremium,true|string|max:255',
-        'addressDetails.state'         => 'required_if:isPremium,true|string|max:255',
-        'addressDetails.postal_code'   => 'required_if:isPremium,true|string|max:10',
-        'addressDetails.country'       => 'required_if:isPremium,true|string',
+
+        // Address Details
+        'addressDetails.address_line1' => 'required|string|max:255',
+        'addressDetails.city'          => 'required|string|max:255',
+        'addressDetails.state'         => 'required|string|max:255',
+        'addressDetails.postal_code'   => 'required|string|max:10',
+        'addressDetails.country'       => 'required|string',
+
+        // Payment / Credit Card Details
         'paymentDetails.card_number'   => 'required_if:isPremium,true|numeric|digits_between:13,19',
         'paymentDetails.expiry_date'   => 'required_if:isPremium,true|date_format:m/y|after_or_equal:now',
         'paymentDetails.cvv'           => 'required_if:isPremium,true|numeric|digits:3',
@@ -50,7 +52,7 @@ class SubscriberForm extends Component
 
     public function render()
     {
-        return view('livewire.multi-step-onboarding-form');
+        return view('livewire.subscriberform');
     }
 
     public function nextStep()
@@ -77,9 +79,9 @@ class SubscriberForm extends Component
             $this->validate($this->getValidationRulesForStep());
 
             $subscriber = Subscriber::create([
-                'name' => $this->personalDetails['name'],
-                'email' => $this->personalDetails['email'],
-                'phone' => $this->personalDetails['phone'],
+                'name'              => $this->personalDetails['name'],
+                'email'             => $this->personalDetails['email'],
+                'phone'             => $this->personalDetails['phone'],
                 'subscription_type' => $this->isPremium ? 'premium' : 'free',
             ]);
 
@@ -88,17 +90,17 @@ class SubscriberForm extends Component
                     'subscriber_id' => $subscriber->id,
                     'address_line1' => $this->addressDetails['address_line1'],
                     'address_line2' => $this->addressDetails['address_line2'],
-                    'city' => $this->addressDetails['city'],
-                    'state' => $this->addressDetails['state'],
-                    'postal_code' => $this->addressDetails['postal_code'],
-                    'country' => $this->addressDetails['country'],
+                    'city'          => $this->addressDetails['city'],
+                    'state'         => $this->addressDetails['state'],
+                    'postal_code'   => $this->addressDetails['postal_code'],
+                    'country'       => $this->addressDetails['country'],
                 ]);
 
                 Payment::create([
                     'subscriber_id' => $subscriber->id,
-                    'card_number' => $this->paymentDetails['card_number'],
-                    'expiry_date' => $this->paymentDetails['expiry_date'],
-                    'cvv' => $this->paymentDetails['cvv'],
+                    'card_number'   => $this->paymentDetails['card_number'],
+                    'expiry_date'   => $this->paymentDetails['expiry_date'],
+                    'cvv'           => $this->paymentDetails['cvv'],
                 ]);
             }
 
